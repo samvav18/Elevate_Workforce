@@ -9,6 +9,7 @@
 <p>
     <a asp-action="Create">Create New</a>
 </p>
+<div style="overflow-x: auto; width: 100%;">
 <table class="table">
     <thead>
         <tr>
@@ -101,7 +102,66 @@
                 <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
                 <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
             </td>
+                <td>
+                    <button class="bookmark-btn btn btn-sm btn-outline-primary"
+                            data-jobid="@item.Id">
+                        🔖 Bookmark
+                    </button>
+                </td>
+                
+
         </tr>
 }
     </tbody>
 </table>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        let bookmarks = JSON.parse(sessionStorage.getItem("bookmarkedJobs")) || [];
+
+        // Highlight already bookmarked jobs
+        $(".bookmark-btn").each(function () {
+            let jobId = $(this).data("jobid");
+            if (bookmarks.includes(jobId)) {
+                $(this).addClass("btn-success").removeClass("btn-outline-primary");
+                $(this).text("✅ Bookmarked");
+            }
+        });
+
+        // Handle bookmarking action
+        $(".bookmark-btn").click(function () {
+            let jobId = $(this).data("jobid");
+
+            if (bookmarks.includes(jobId)) {
+                // Remove from bookmarks
+                bookmarks = bookmarks.filter(id => id !== jobId);
+                $(this).removeClass("btn-success").addClass("btn-outline-primary");
+                $(this).text("🔖 Bookmark");
+            } else {
+                // Add to bookmarks
+                bookmarks.push(jobId);
+                $(this).addClass("btn-success").removeClass("btn-outline-primary");
+                $(this).text("✅ Bookmarked");
+            }
+
+            // Save to sessionStorage
+            sessionStorage.setItem("bookmarkedJobs", JSON.stringify(bookmarks));
+
+            // Send to server via AJAX
+            $.ajax({
+                url: "/BookmarkJob/SaveBookmarks",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({ jobIds: bookmarks }),
+                success: function (response) {
+                    console.log("Bookmarks saved successfully");
+                },
+                error: function (error) {
+                    console.error("Error saving bookmarks", error);
+                }
+            });
+        });
+    });
+</script>
+

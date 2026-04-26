@@ -23,6 +23,12 @@ namespace JobPortalApplication
                 .AddEntityFrameworkStores<ApplicationDbContext>();
 
             builder.Services.AddControllersWithViews();
+            builder.Services.AddSession(options =>
+            {
+                options.IdleTimeout = TimeSpan.FromMinutes(30); // Set session timeout (adjust as needed)
+                options.Cookie.HttpOnly = true;  // Ensures session cookie is not accessible via JavaScript
+                options.Cookie.IsEssential = true; // Ensures session is always stored
+            });
             builder.Services.AddScoped<UserManagementService>();
 
             var app = builder.Build();
@@ -42,8 +48,9 @@ namespace JobPortalApplication
             app.UseStaticFiles();
 
             app.UseRouting();
+            app.UseSession();  // Enable session before authorization
+            app.UseAuthentication();
             app.UseAuthorization();
-
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
@@ -54,10 +61,8 @@ namespace JobPortalApplication
             {
                 var services = scope.ServiceProvider;
                 var dbContext = services.GetRequiredService<ApplicationDbContext>();
-
                 // Apply any pending migrations automatically
                 dbContext.Database.Migrate();
-
                 // Seed roles and admin user
                 var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
                 var userManager = services.GetRequiredService<UserManager<IdentityUser>>();

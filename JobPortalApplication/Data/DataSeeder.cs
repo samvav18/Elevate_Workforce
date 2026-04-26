@@ -20,7 +20,7 @@ namespace JobPortalApplication
 
         public static async Task SeedAdminUser(UserManager<IdentityUser> userManager)
         {
-            string adminEmail = "admin@example.com"; // Change this
+            string adminEmail = "sambhav@gmail.com"; // Change this
             string adminPassword = "Admin@123"; // Change this in production
 
             var adminUser = await userManager.FindByEmailAsync(adminEmail);

@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using JobPortalApplication.Data;
 using JobPortalApplication.Models;
+using Newtonsoft.Json;
 
 namespace JobPortalApplication.Controllers
 {
@@ -162,6 +163,21 @@ namespace JobPortalApplication.Controllers
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+        public IActionResult MyBookmarks()
+        {
+            var session = HttpContext.Session;
+
+            // Retrieve bookmarked job IDs from session
+            List<int> bookmarkedJobs = session.GetString("Bookmarks") != null
+                ? JsonConvert.DeserializeObject<List<int>>(session.GetString("Bookmarks"))
+                : new List<int>();
+
+            // Fetch job details based on stored job IDs (Replace with actual job retrieval logic)
+            var jobs = _context.JobDetails.Where(job => bookmarkedJobs.Contains(job.Id)).ToList();
+
+            return View(jobs);
+        }
+
 
         private bool JobDetailsDtoExists(int id)
         {

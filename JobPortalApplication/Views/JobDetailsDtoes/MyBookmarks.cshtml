@@ -1,0 +1,20 @@
+﻿@model IEnumerable<JobDetailsDto>
+
+<h2>My Bookmarked Jobs</h2>
+
+@if (!Model.Any())
+{
+    <p>No bookmarked jobs yet.</p>
+}
+else
+{
+    <ul>
+        @foreach (var job in Model)
+        {
+            <li>
+                <strong>@job.JobTitle</strong> -
+                <a asp-action="Details" asp-route-id="@job.Id">View Job</a>
+            </li>
+        }
+    </ul>
+}

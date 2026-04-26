@@ -21,7 +21,7 @@ using Microsoft.Extensions.Logging;
 
 namespace JobPortalApplication.Areas.Identity.Pages.Account
 {
-    [Authorize]
+    [AllowAnonymous]
     public class RegisterModel : PageModel
     {
         private readonly SignInManager<IdentityUser> _signInManager;
